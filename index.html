@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+<title>Une petite question... ❤️</title>
+<meta name="description" content="Une invitation romantique un peu spéciale ✨">
+
+<!-- ============================================================
+     POLICES : deux familles, une romantique (titres) et une douce
+     et arrondie (texte courant). Modifiable dans style.css.
+     ============================================================ -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,500;1,9..144,600&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- Fond animé : ciel dégradé + étoiles + cœurs flottants + canvas particules -->
+<div class="sky"></div>
+<div class="stars" id="stars"></div>
+<div class="hearts-field" id="heartsField"></div>
+<canvas id="fx-canvas"></canvas>
+
+<!-- Barre de progression du parcours -->
+<div class="progress-wrap" id="progressWrap" hidden>
+  <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+</div>
+
+<!-- Bouton musique (l'utilisateur doit cliquer pour lancer le son,
+     conformément aux restrictions des navigateurs mobiles) -->
+<button id="musicToggle" class="music-btn" aria-label="Activer la musique">🔇</button>
+<audio id="bgMusic" loop preload="none">
+  <!-- 🎵 Remplace la ligne ci-dessous par le lien vers ta propre musique (mp3) si tu en as une -->
+  <!-- <source src="music.mp3" type="audio/mpeg"> -->
+</audio>
+
+<main id="app">
+
+  <!-- ============================================================
+       ÉCRAN 0 — INVITATION
+       ============================================================ -->
+  <section class="screen active" id="screen-0" data-screen="0">
+    <div class="card intro-card">
+      <p class="eyebrow">psst… <span id="toPrenomSpan"></span> ✨</p>
+      <h1 class="title">J'ai une petite question<br>importante à te poser… <span class="heart-pop">❤️</span></h1>
+      <p class="subtitle" id="q0text">Tu veux faire un date avec moi ? 🥹💕</p>
+
+      <div class="btn-row chaos-zone" id="chaosZone">
+        <button class="btn btn-yes" id="btnYes0" data-next="1">❤️ OUI</button>
+        <button class="btn btn-no" id="btnNo0">😏 NON</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       ÉCRAN 1 — TU ES SÉRIEUSE ?
+       ============================================================ -->
+  <section class="screen" id="screen-1" data-screen="1">
+    <div class="card">
+      <p class="eyebrow">attends… 😳</p>
+      <h2 class="title small">Tu es vraiment sérieuse ?<br>Tu veux vraiment sortir avec moi ? ❤️</h2>
+      <div class="btn-row">
+        <button class="btn btn-yes" data-next="2">OUI, JE SUIS SÉRIEUSE ❤️</button>
+        <button class="btn btn-ghost" id="btnChangeMind">J'ai changé d'avis 😭</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       ÉCRAN 2 — CHOISISSONS LA DATE
+       ============================================================ -->
+  <section class="screen" id="screen-2" data-screen="2">
+    <div class="card">
+      <p class="eyebrow">étape 1 / 6 · 📅</p>
+      <h2 class="title small">Quel jour veux-tu qu'on<br>fasse notre petit date ? ❤️</h2>
+      <div class="options-grid" id="dateOptions"></div>
+      <div class="recap-line" id="dateRecap" hidden></div>
+      <button class="btn btn-yes btn-continue" id="continueFromDate" hidden data-next="3">Continuer →</button>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       ÉCRAN 3 — OÙ ALLONS-NOUS ?
+       ============================================================ -->
+  <section class="screen" id="screen-3" data-screen="3">
+    <div class="card">
+      <p class="eyebrow">étape 2 / 6 · 📍</p>
+      <h2 class="title small">Alors… où veux-tu que<br>je t'emmène ? 😌❤️</h2>
+      <p class="hint">Tu peux choisir plusieurs endroits ✨</p>
+      <div class="options-grid multi" id="placeOptions"></div>
+      <p class="beach-desc" id="beachDesc" hidden>Une petite balade au bord de l'océan, discuter, rigoler et profiter du coucher du soleil 🌅🌊</p>
+      <button class="btn btn-yes btn-continue" data-next="4">Continuer →</button>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       ÉCRAN 4 — QU'EST-CE QU'ON VA MANGER ?
+       ============================================================ -->
+  <section class="screen" id="screen-4" data-screen="4">
+    <div class="card">
+      <p class="eyebrow">étape 3 / 6 · 🍕</p>
+      <h2 class="title small">Et pour manger,<br>tu veux quoi ? 😋❤️</h2>
+      <p class="hint">Parce qu'un date sans manger… ce n'est pas vraiment un date 😂❤️</p>
+      <div class="options-grid multi" id="foodOptions"></div>
+      <button class="btn btn-yes btn-continue" data-next="5">Continuer →</button>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       ÉCRAN 5 — LE STYLE
+       ============================================================ -->
+  <section class="screen" id="screen-5" data-screen="5">
+    <div class="card">
+      <p class="eyebrow">étape 4 / 6 · 👗</p>
+      <h2 class="title small">Et toi, tu comptes<br>venir comment ? 👀❤️</h2>
+      <div class="options-grid" id="styleOptions"></div>
+      <p class="hint fade-msg" id="styleMsg" hidden>Peu importe ta tenue, je sais déjà que tu vas être magnifique. ❤️</p>
+      <button class="btn btn-yes btn-continue" data-next="6">Continuer →</button>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       ÉCRAN 6 — TRANSPORT
+       ============================================================ -->
+  <section class="screen" id="screen-6" data-screen="6">
+    <div class="card">
+      <p class="eyebrow">étape 5 / 6 · 🚗</p>
+      <h2 class="title small">Et pour le transport ? 🚗</h2>
+      <div class="options-grid" id="transportOptions"></div>
+      <p class="hint">L'important, c'est qu'on arrive ensemble. 😌❤️</p>
+      <button class="btn btn-yes btn-continue" data-next="7">Continuer →</button>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       ÉCRAN 7 — ACTIVITÉS DU DATE
+       ============================================================ -->
+  <section class="screen" id="screen-7" data-screen="7">
+    <div class="card">
+      <p class="eyebrow">étape 6 / 6 · 🎶</p>
+      <h2 class="title small">Qu'est-ce qu'on fait<br>pendant notre date ? 😏</h2>
+      <p class="hint">Choisis tout ce qui te fait envie ✨</p>
+      <div class="options-grid multi" id="activityOptions"></div>
+      <button class="btn btn-yes btn-continue" data-next="8">Continuer →</button>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       ÉCRAN 8 — LE PETIT BONUS (promesse)
+       ============================================================ -->
+  <section class="screen" id="screen-8" data-screen="8">
+    <div class="card">
+      <p class="eyebrow">dernière question… 👀</p>
+      <h2 class="title small">Tu me promets de passer<br>un bon moment avec moi ? ❤️</h2>
+      <div class="btn-row">
+        <button class="btn btn-yes" data-next="9" id="promiseYes">Je te le promets ❤️</button>
+        <button class="btn btn-ghost" data-next="9" id="promiseMaybe">Peut-être 😏</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       ÉCRAN FINAL — CONFIRMATION + RÉCAPITULATIF + FEU D'ARTIFICE
+       ============================================================ -->
+  <section class="screen" id="screen-9" data-screen="9">
+    <div class="card final-card">
+      <h2 class="title final-title">C'est officiel ! ❤️🎉</h2>
+
+      <div class="recap-box" id="recapBox">
+        <p><span>📅 Date</span><strong id="recapDate">—</strong></p>
+        <p><span>📍 Lieu</span><strong id="recapPlace">—</strong></p>
+        <p><span>🍕 Repas</span><strong id="recapFood">—</strong></p>
+        <p><span>👗 Style</span><strong id="recapStyle">—</strong></p>
+        <p><span>🚗 Transport</span><strong id="recapTransport">—</strong></p>
+        <p><span>🎶 Activités</span><strong id="recapActivities">—</strong></p>
+      </div>
+
+      <p class="final-text">Notre petit date est officiellement prévu. 😌❤️</p>
+      <p class="final-text">J'ai vraiment hâte de passer ce moment avec toi.</p>
+
+      <div class="final-message" id="fireworksMessage" hidden>
+        <p class="fw-line">❤️ Merci beaucoup ma future chérie ❤️</p>
+        <p class="fw-line" id="fwDateLine">On se voit le … 😏💕</p>
+        <p class="fw-line small">Et surtout… prépare ton plus beau sourire. 😉</p>
+      </div>
+
+      <div class="btn-row final-actions">
+        <button class="btn btn-yes" id="saveBtn">📸 Garder notre programme</button>
+        <button class="btn btn-ghost" id="restartBtn">🔄 Recommencer</button>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- Confettis / feux d'artifice DOM (en plus du canvas) -->
+<div class="confetti-layer" id="confettiLayer"></div>
+
+<script src="script.js"></script>
+</body>
+</html>
